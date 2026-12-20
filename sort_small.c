@@ -27,6 +27,20 @@ void	rotate_a_to(t_ps *ps, int index)
 	}
 }
 
+void	rotate_b_to(t_ps *ps, int index)
+{
+	if (index <= ps->b.size / 2)
+	{
+		while (index-- > 0)
+			do_op(ps, OP_RB);
+	}
+	else
+	{
+		while (index++ < ps->b.size)
+			do_op(ps, OP_RRB);
+	}
+}
+
 /* Up to 5 numbers: move the smallest ones to b, sort 3, bring them back. */
 void	sort_small(t_ps *ps)
 {
@@ -34,6 +48,11 @@ void	sort_small(t_ps *ps)
 	{
 		if (ps->a.v[0] > ps->a.v[1])
 			do_op(ps, OP_SA);
+		return ;
+	}
+	if (ps->a.size == 3)
+	{
+		sort_three(ps);
 		return ;
 	}
 	while (ps->a.size > 3)

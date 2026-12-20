@@ -34,8 +34,8 @@ static int	count_numbers(int argc, char **argv)
 
 static bool	read_number(char **s, int *out)
 {
-	long	n;
-	int		sign;
+	long long	n;
+	int			sign;
 
 	sign = 1;
 	if (**s == '+' || **s == '-')
@@ -47,7 +47,7 @@ static bool	read_number(char **s, int *out)
 	while (**s >= '0' && **s <= '9')
 	{
 		n = n * 10 + (*(*s)++ - '0');
-		if (n > (long)INT_MAX + (sign == -1))
+		if (n > (long long)INT_MAX + (sign == -1))
 			return (false);
 	}
 	if (**s && !is_sep(**s))

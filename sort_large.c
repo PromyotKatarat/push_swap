@@ -57,6 +57,11 @@ static void	run_move(t_ps *ps, t_move m)
 
 void	sort_large(t_ps *ps)
 {
+	if (ps->a.size <= 5)
+	{
+		sort_small(ps);
+		return ;
+	}
 	push_to_b(ps);
 	sort_three(ps);
 	while (ps->b.size > 0)

@@ -9,7 +9,13 @@ COMMON		= parse.c \
 			  ops.c \
 			  ops_names.c
 SRCS		= main.c \
+			  flags.c \
+			  bench.c \
+			  lis.c \
 			  sort_small.c \
+			  sort_simple.c \
+			  sort_medium.c \
+			  sort_complex.c \
 			  sort_large.c \
 			  cost.c
 BONUS_SRCS	= bonus/checker.c

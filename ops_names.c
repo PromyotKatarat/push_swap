@@ -8,7 +8,7 @@ static const char	*op_name(t_op op)
 	return (names[op]);
 }
 
-static int	str_eq(const char *a, const char *b)
+int	str_eq(const char *a, const char *b)
 {
 	while (*a && *a == *b)
 	{
@@ -24,6 +24,8 @@ void	do_op(t_ps *ps, t_op op)
 	int			len;
 
 	apply_op(ps, op);
+	ps->bench.total_ops++;
+	ps->bench.counts[op]++;
 	name = op_name(op);
 	len = 0;
 	while (name[len])

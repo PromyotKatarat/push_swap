@@ -21,6 +21,31 @@ typedef enum e_op
 	OP_RRR
 }	t_op;
 
+typedef enum e_strategy
+{
+	STRAT_ADAPTIVE,
+	STRAT_SIMPLE,
+	STRAT_MEDIUM,
+	STRAT_COMPLEX
+}	t_strategy;
+
+typedef struct s_cfg
+{
+	t_strategy	strategy;
+	bool		bench;
+	int			arg_start;
+}	t_cfg;
+
+typedef struct s_bench
+{
+	bool		enabled;
+	long long	mistakes;
+	long long	total_pairs;
+	int			total_ops;
+	int			counts[11];
+	const char	*label;
+}	t_bench;
+
 /* v[0] is the top of the stack */
 typedef struct s_stack
 {
@@ -32,6 +57,7 @@ typedef struct s_ps
 {
 	t_stack	a;
 	t_stack	b;
+	t_bench	bench;
 }	t_ps;
 
 /* Rotations to apply: > 0 means ra/rb, < 0 means rra/rrb. */
@@ -42,8 +68,11 @@ typedef struct s_move
 	int	cost;
 }	t_move;
 
-/* parse.c */
+/* parse.c / flags.c */
 int		*parse_args(int argc, char **argv, int *count);
+bool	parse_flags(int argc, char **argv, t_cfg *cfg);
+void	init_bench(t_bench *b);
+double	compute_disorder(t_ps *ps);
 
 /* stack.c */
 bool	load_input(t_ps *ps, int argc, char **argv);
@@ -56,11 +85,22 @@ int		put_error(t_ps *ps);
 void	apply_op(t_ps *ps, t_op op);
 void	do_op(t_ps *ps, t_op op);
 int		parse_op(const char *name);
+int		str_eq(const char *a, const char *b);
+
+/* bench.c */
+void	print_bench(t_ps *ps);
 
 /* sort_small.c */
 void	sort_three(t_ps *ps);
 void	sort_small(t_ps *ps);
 void	rotate_a_to(t_ps *ps, int index);
+void	rotate_b_to(t_ps *ps, int index);
+
+/* lis.c / sort_simple.c / sort_medium.c / sort_complex.c */
+char	*make_lis_mask(t_stack *a);
+void	sort_simple(t_ps *ps);
+void	sort_medium(t_ps *ps);
+void	sort_complex(t_ps *ps);
 
 /* sort_large.c / cost.c */
 void	sort_large(t_ps *ps);
