@@ -132,7 +132,7 @@ tests passed:
 | 500 | `--complex` | 4435 | 4481 | 4528 | Excellent (`< 5500`) | 0 / 0 |
 | 500 | `--adaptive` | 2602 | 4257 | 5166 | Excellent (`< 5500`) | 0 / 0 |
 
-*(Thresholds from Subject VI.6: 100 → `< 2000` pass, `< 1500` good, `< 700`
+*(Thresholds from Subject V1.2: 100 → `< 2000` pass, `< 1500` good, `< 700`
 excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent. Basic
 edge cases also passed: `N = 3` max 2 ops, `N = 5` max 10 ops, reversed
 `100`/`500` Excellent in all modes, already-sorted 0 ops, error handling
