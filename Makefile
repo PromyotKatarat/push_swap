@@ -16,6 +16,8 @@ SRCS		= main.c \
 			  sort_simple.c \
 			  sort_medium.c \
 			  sort_complex.c \
+			  sort_complex_part.c \
+			  sort_complex_small.c \
 			  sort_large.c \
 			  cost.c
 BONUS_SRCS	= bonus/checker.c

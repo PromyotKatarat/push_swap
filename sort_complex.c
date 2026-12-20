@@ -1,53 +1,76 @@
 #include "push_swap.h"
 
-static int	count_bits(int max_val)
+static t_range	mk_range(int lo, int hi, int at_bot)
 {
-	int	bits;
+	t_range	r;
 
-	bits = 0;
-	while (max_val > 0)
-	{
-		bits++;
-		max_val >>= 1;
-	}
-	return (bits);
+	r.lo = lo;
+	r.hi = hi;
+	r.at_bot = at_bot;
+	return (r);
 }
 
-static void	radix_pass(t_ps *ps, int n, int bit)
+void	q3_a(t_ps *ps, t_range r)
 {
-	int	i;
+	int	p1;
+	int	p2;
+	int	c[3];
 
-	i = 0;
-	while (i++ < n)
+	if (r.hi - r.lo <= 3)
 	{
-		if (((ps->a.v[0] >> bit) & 1) == 0)
-			do_op(ps, OP_PB);
-		else
-			do_op(ps, OP_RA);
+		q3_base_a(ps, r);
+		return ;
 	}
-	while (ps->b.size > 0)
-		do_op(ps, OP_PA);
+	p1 = r.lo + (r.hi - r.lo) / 3;
+	p2 = r.lo + (2 * (r.hi - r.lo)) / 3;
+	c[0] = 0;
+	c[1] = 0;
+	c[2] = 0;
+	if (r.at_bot)
+		part_a_bot(ps, r, c);
+	else
+		part_a_top(ps, r, c);
+	q3_a(ps, mk_range(p2, r.hi, 0));
+	q3_b(ps, mk_range(p1, p2, 0));
+	q3_b(ps, mk_range(r.lo, p1, ps->b.size > c[0]));
+}
+
+void	q3_b(t_ps *ps, t_range r)
+{
+	int	p1;
+	int	p2;
+	int	c[3];
+
+	if (r.hi - r.lo <= 3)
+	{
+		q3_base_b(ps, r);
+		return ;
+	}
+	p1 = r.lo + (r.hi - r.lo) / 3;
+	p2 = r.lo + (2 * (r.hi - r.lo)) / 3;
+	c[0] = 0;
+	c[1] = 0;
+	c[2] = 0;
+	if (r.at_bot)
+		part_b_bot(ps, r, c);
+	else
+		part_b_top(ps, r, c);
+	q3_a(ps, mk_range(p2, r.hi, 0));
+	q3_a(ps, mk_range(p1, p2, ps->a.size > c[1]));
+	q3_b(ps, mk_range(r.lo, p1, 0));
 }
 
 /*
-** Complex O(n log n) strategy: LSD binary radix sort on normalized ranks.
-** Processes one bit at a time from LSB to MSB: 0-bits move to b (pb),
-** 1-bits rotate to the bottom of a (ra), then b is pushed back to a (pa).
+** Complex O(n log n) strategy: 4-location recursive 3-way quicksort.
+** Splits each range by exact rank tertiles (p1, p2) into lo, mid, and hi
+** across top/bottom of stacks a and b, achieving log_3(n) recursion depth.
 */
 void	sort_complex(t_ps *ps)
 {
-	int	n;
-	int	bits;
-	int	bit;
-
 	if (ps->a.size <= 5)
 	{
 		sort_small(ps);
 		return ;
 	}
-	n = ps->a.size;
-	bits = count_bits(n - 1);
-	bit = 0;
-	while (bit < bits && !is_sorted(&ps->a))
-		radix_pass(ps, n, bit++);
+	q3_a(ps, mk_range(0, ps->a.size, 0));
 }

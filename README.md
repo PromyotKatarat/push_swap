@@ -90,7 +90,7 @@ disorder = mistakes / total_pairs    (where a[i] > a[j] is a mistake)
 |------|------------------|-----------|-------|
 | `--simple` | $O(n^2)$ | **LIS-preserving insertion sort**: computes the longest increasing subsequence in $O(n^2)$ DP, keeps it in `a`, pushes out-of-order elements to `b`, and inserts each element back at its sorted circular position using the cheapest rotation (`ra`/`rra` + `rb`/`rrb`). | `lis.c`, `sort_simple.c` |
 | `--medium` | $O(n\sqrt{n})$ | **Chunk-based butterfly sort**: partitions ranks across a sliding window of width `1.5 * sqrt(n)`, rotating lower-band elements to the bottom of `b`, then pulls maxima back to `a` in order. | `sort_medium.c` |
-| `--complex` | $O(n \log n)$ | **LSD binary radix sort**: iterates over each bit of the normalized ranks from LSB to MSB, pushing `0`-bits to `b` (`pb`), rotating `1`-bits (`ra`), then pushing all back (`pa`). | `sort_complex.c` |
+| `--complex` | $O(n \log n)$ | **4-location recursive 3-way quicksort**: partitions each range by exact rank tertiles (`p1`, `p2`) into `lo`, `mid`, and `hi` across top/bottom of `a` and `b`, with early-stop restoration and optimal `n <= 3` base cases. | `sort_complex.c`, `sort_complex_part.c`, `sort_complex_small.c` |
 | `--adaptive` | Regime-based | Selects the strategy from the initial disorder: `< 0.2` → `sort_simple` ($O(n^2)$), `0.2 <= d < 0.5` → `sort_medium` ($O(n\sqrt{n})$), `>= 0.5` → `sort_large` (cost-based Turk insertion with shared `rr`/`rrr`). | `main.c`, `sort_large.c`, `cost.c` |
 
 ### Threshold Rationale & Complexity Arguments
@@ -108,30 +108,35 @@ disorder = mistakes / total_pairs    (where a[i] > a[j] is a mistake)
   insertion) pushes elements except the top 3 to `b`, splitting by the median,
   then greedily picks the element in `b` requiring the fewest combined
   rotations (`rr`/`rrr` shared when both stacks rotate the same way). For
-  `--complex`, LSD binary radix sort guarantees $\lceil \log_2 n \rceil$ passes
-  of at most $2n$ operations each, i.e., strict $O(n \log n)$ operations and
-  $O(n)$ space.
+  `--complex`, 4-location 3-way quicksort splits each range by exact rank
+  tertiles (`p1 = lo + n/3`, `p2 = lo + 2n/3`), guaranteeing $\log_3 n$
+  recursion depth with $O(n)$ operations per level — strict $O(n \log n)$
+  operations and $O(\log n)$ call-stack space.
 
 ## Performance Benchmark
 
-Measured across 25 random inputs per size/mode over the full `INT_MIN..INT_MAX`
-range (0 sorting failures):
+Measured with `ft_ps_tester --bonus ./push_swap` on WSL (Linux) across
+**100 random inputs per size/mode** (800 runs total) over the full
+`INT_MIN..INT_MAX` range — **0 fails, 0 warnings** across the performance
+table, **0 B leaked / 0 errors** under `valgrind`, and all bonus `checker`
+tests passed:
 
-| Size | Mode | Min | Avg | Max | 42 Grade |
-|------|------|----:|----:|----:|----------|
-| 100 | `--simple` | 285 | 377 | 452 | Excellent (`< 700`) |
-| 100 | `--medium` | 438 | 522 | 585 | Excellent (`< 700`) |
-| 100 | `--complex` | 1084 | 1084 | 1084 | Good (`< 1500`) |
-| 100 | `--adaptive` | 338 | 535 | 629 | Excellent (`< 700`) |
-| 100 | *(no flag)* | 544 | 581 | 629 | Excellent (`< 700`) |
-| 500 | `--simple` | 2491 | 3030 | 3550 | Excellent (`< 5500`) |
-| 500 | `--medium` | 3745 | 4580 | 5188 | Excellent (`< 5500`) |
-| 500 | `--complex` | 6784 | 6784 | 6784 | Good (`< 8000`) |
-| 500 | `--adaptive` | 2957 | 4418 | 5251 | Excellent (`< 5500`) |
-| 500 | *(no flag)* | 4393 | 4755 | 5149 | Excellent (`< 5500`) |
+| Size | Mode | Min | Avg | Max | 42 Grade | Fails / Warn |
+|------|------|----:|----:|----:|----------|--------------|
+| 100 | `--simple` | 297 | 380 | 455 | Excellent (`< 700`) | 0 / 0 |
+| 100 | `--medium` | 404 | 520 | 608 | Excellent (`< 700`) | 0 / 0 |
+| 100 | `--complex` | 646 | 663 | 677 | Excellent (`< 700`) | 0 / 0 |
+| 100 | `--adaptive` | 319 | 512 | 636 | Excellent (`< 700`) | 0 / 0 |
+| 500 | `--simple` | 2641 | 3079 | 3595 | Excellent (`< 5500`) | 0 / 0 |
+| 500 | `--medium` | 3408 | 4445 | 5192 | Excellent (`< 5500`) | 0 / 0 |
+| 500 | `--complex` | 4435 | 4481 | 4528 | Excellent (`< 5500`) | 0 / 0 |
+| 500 | `--adaptive` | 2602 | 4257 | 5166 | Excellent (`< 5500`) | 0 / 0 |
 
 *(Thresholds from Subject VI.6: 100 → `< 2000` pass, `< 1500` good, `< 700`
-excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent.)*
+excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent. Basic
+edge cases also passed: `N = 3` max 2 ops, `N = 5` max 10 ops, reversed
+`100`/`500` Excellent in all modes, already-sorted 0 ops, error handling
+21/21, `--bench` disorder accuracy 12/12, `valgrind` 0 B leaked.)*
 
 ## Files
 
@@ -146,7 +151,7 @@ excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent.)*
 | `sort_small.c` | Optimal sort for `<= 5` numbers and shared rotation helpers |
 | `lis.c`, `sort_simple.c` | $O(n^2)$ LIS-preserving insertion sort |
 | `sort_medium.c` | $O(n\sqrt{n})$ chunk-based butterfly sort |
-| `sort_complex.c` | $O(n \log n)$ LSD binary radix sort |
+| `sort_complex.c`, `sort_complex_part.c`, `sort_complex_small.c` | $O(n \log n)$ 4-location 3-way quicksort |
 | `sort_large.c`, `cost.c` | Cost-based Turk algorithm for high-disorder adaptive mode |
 | `bonus/checker.c` | Bonus checker reading operations from `stdin` |
 
@@ -159,9 +164,10 @@ excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent.)*
   `checker`, and cost-based sorting (`parse.c`, `stack.c`, `ops.c`,
   `ops_names.c`, `sort_small.c`, `sort_large.c`, `cost.c`, `bonus/checker.c`).
 - **`<login2>`:** Subject v1.2 strategy flags, disorder metric, benchmark mode,
-  `--simple` (LIS insertion), `--medium` (chunk butterfly), `--complex` (LSD
-  radix), and adaptive dispatch (`flags.c`, `bench.c`, `lis.c`,
-  `sort_simple.c`, `sort_medium.c`, `sort_complex.c`, `main.c`).
+  `--simple` (LIS insertion), `--medium` (chunk butterfly), `--complex`
+  (4-location 3-way quicksort), and adaptive dispatch (`flags.c`, `bench.c`,
+  `lis.c`, `sort_simple.c`, `sort_medium.c`, `sort_complex.c`,
+  `sort_complex_part.c`, `sort_complex_small.c`, `main.c`).
 
 ## Resources
 
@@ -170,7 +176,8 @@ excellent; 500 → `< 12000` pass, `< 8000` good, `< 5500` excellent.)*
   tester for disorder levels, `--basic`, `--bench`, `--bonus`, and Big-O
 - Classic references:
   - Longest Increasing Subsequence (dynamic programming)
-  - Radix sort (LSD) and chunk/range-based stack sorting
+  - Chunk/range-based stack sorting (butterfly partition)
+  - Multi-way quicksort (3-way partitioning on two stacks)
   - Turk / greedy minimum-cost rotation algorithm for two stacks
 
 ### AI Usage
@@ -181,6 +188,6 @@ AI assistance (Antigravity / Gemini) was used to:
 - Audit the original classic codebase against Subject v1.2 requirements.
 - Help structure and implement the strategy flags (`flags.c`), `--bench`
   reporting (`bench.c`), the three additional sorting strategies (`lis.c`,
-  `sort_simple.c`, `sort_medium.c`, `sort_complex.c`), adaptive dispatch in
-  `main.c`, and this `README.md`.
-- Review Norminette function lengths/counts and run verification benchmarks.
+  `sort_simple.c`, `sort_medium.c`, `sort_complex.c`, `sort_complex_part.c`,
+  `sort_complex_small.c`), adaptive dispatch in `main.c`, and this `README.md`.
+- Review Norminette function lengths/counts and analyze benchmark results.

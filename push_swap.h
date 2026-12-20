@@ -60,6 +60,13 @@ typedef struct s_ps
 	t_bench	bench;
 }	t_ps;
 
+typedef struct s_range
+{
+	int	lo;
+	int	hi;
+	int	at_bot;
+}	t_range;
+
 /* Rotations to apply: > 0 means ra/rb, < 0 means rra/rrb. */
 typedef struct s_move
 {
@@ -100,7 +107,16 @@ void	rotate_b_to(t_ps *ps, int index);
 char	*make_lis_mask(t_stack *a);
 void	sort_simple(t_ps *ps);
 void	sort_medium(t_ps *ps);
+/* sort_complex.c / sort_complex_part.c / sort_complex_small.c */
 void	sort_complex(t_ps *ps);
+void	q3_a(t_ps *ps, t_range r);
+void	q3_b(t_ps *ps, t_range r);
+void	part_a_top(t_ps *ps, t_range r, int *c);
+void	part_a_bot(t_ps *ps, t_range r, int *c);
+void	part_b_top(t_ps *ps, t_range r, int *c);
+void	part_b_bot(t_ps *ps, t_range r, int *c);
+void	q3_base_a(t_ps *ps, t_range r);
+void	q3_base_b(t_ps *ps, t_range r);
 
 /* sort_large.c / cost.c */
 void	sort_large(t_ps *ps);
